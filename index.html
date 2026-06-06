@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Laboratorio Clínico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .input-focus:focus { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3); }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #1e40af; font-weight: 600; }
+        .tab-inactive { border-bottom: 3px solid transparent; color: #6b7280; }
+        .tab-inactive:hover { color: #374151; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="relative h-48 md:h-64 overflow-hidden shadow-lg">
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-900 to-blue-700"></div>
+        <div class="relative z-10 flex items-center justify-center h-full px-4">
+            <div class="text-center">
+                <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight">Calculadora de Laboratorio Clínico</h1>
+                <p class="text-blue-100 mt-2 text-sm md:text-base">Transformación de concentraciones, excreción urinaria, Clearance y MDRD</p>
+            </div>
+        </div>
+    </header>
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        <div class="bg-white rounded-t-2xl shadow-sm border border-gray-200 border-b-0">
+            <div class="flex border-b border-gray-200">
+                <button id="tabBtn1" class="flex-1 py-4 px-6 text-sm md:text-base font-medium tab-active transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    Concentraciones y Excreción
+                </button>
+                <button id="tabBtn2" class="flex-1 py-4 px-6 text-sm md:text-base font-medium tab-inactive transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    Clearance y MDRD
+                </button>
+            </div>
+        </div>
+        <div id="tabContent1" class="bg-white rounded-b-2xl shadow-xl border border-gray-100 border-t-0 p-6 md:p-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                Datos de Entrada
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Analito</label>
+                    <select id="analyteSelect" class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <option value="proteinuria">Proteinuria</option>
+                        <option value="calciuria">Calciuria</option>
+                        <option value="fosfaturia">Fosfaturia</option>
+                        <option value="uricosuria">Uricosuria</option>
+                        <option value="creatinina">Creatinina urinaria</option>
+                        <option value="sodio">Sodio urinario</option>
+                        <option value="potasio">Potasio urinario</option>
+                        <option value="otro">Otro / Personalizado</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Concentración</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="concentrationInput" step="any" placeholder="0.00" class="flex-grow px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <select id="concentrationUnit" class="px-3 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 outline-none cursor-pointer">
+                            <option value="mg/dL">mg/dL</option>
+                            <option value="g/L">g/L</option>
+                            <option value="mg/L">mg/L</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Volumen de orina (24h)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="volumeInput" step="any" placeholder="0" class="flex-grow px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <select id="volumeUnit" class="px-3 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 outline-none cursor-pointer">
+                            <option value="mL">mL</option>
+                            <option value="L">L</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <button id="calculateBtn1" class="w-full mt-8 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                Calcular Resultados
+            </button>
+            <div id="resultsSection1" class="hidden mt-8 bg-gradient-to-br from-slate-50 to-blue-50 border-t border-gray-200 pt-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Resultados
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Concentración</div>
+                        <div class="text-2xl font-bold text-gray-900"><span id="resConcMgDl">0</span> <span class="text-sm font-normal text-gray-500">mg/dL</span></div>
+                        <div class="text-lg font-semibold text-blue-600 mt-1"><span id="resConcGL">0</span> <span class="text-sm font-normal text-blue-400">g/L</span></div>
+                        <div class="text-sm text-gray-500 mt-1"><span id="resConcMgL">0</span> mg/L</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Excreción Total (24h)</div>
+                        <div class="text-2xl font-bold text-gray-900"><span id="resTotalMg">0</span> <span class="text-sm font-normal text-gray-500">mg/24h</span></div>
+                        <div class="text-lg font-semibold text-blue-600 mt-1"><span id="resTotalG">0</span> <span class="text-sm font-normal text-blue-400">g/24h</span></div>
+                    </div>
+                </div>
+                <div id="referenceStatus1" class="p-4 rounded-xl border-l-4 flex items-start gap-3 transition-all">
+                    <div id="statusIcon1" class="mt-0.5 flex-shrink-0"></div>
+                    <div><div id="statusTitle1" class="font-semibold text-base"></div><div id="statusDesc1" class="text-sm mt-1 opacity-90"></div></div>
+                </div>
+                <div class="mt-6 p-4 bg-blue-50/50 rounded-xl border border-blue-100">
+                    <h3 class="text-sm font-semibold text-blue-800 mb-2">Fórmulas utilizadas:</h3>
+                    <ul class="text-xs text-blue-700 space-y-1 list-disc list-inside">
+                        <li>Concentración (mg/dL) a (g/L): Valor ÷ 100</li>
+                        <li>Excreción total (mg/24h) = Concentración (mg/dL) × [Volumen (mL) ÷ 100]</li>
+                        <li>Excreción total (g/24h) = Excreción (mg/24h) ÷ 1000</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div id="tabContent2" class="hidden bg-white rounded-b-2xl shadow-xl border border-gray-100 border-t-0 p-6 md:p-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Clearance de Creatinina y MDRD
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Creatinina en Suero (Pcr)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="serumCrInput" step="any" placeholder="0.00" class="flex-grow px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <span class="px-3 py-3 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 text-sm font-medium">mg/dL</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Creatinina en Orina (Ucr)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="urineCrInput" step="any" placeholder="0.00" class="flex-grow px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <span class="px-3 py-3 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 text-sm font-medium">mg/dL</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Factor de Dilución de Orina</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="dilutionInput" step="1" value="1" min="1" class="flex-grow px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <span class="px-3 py-3 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 text-sm font-medium">× (ej: 10)</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Si la muestra se diluyó 1/10, ingrese 10</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Volumen de Orina (24h)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="volumeInput2" step="any" placeholder="0" class="flex-grow px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <span class="px-3 py-3 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 text-sm font-medium">mL</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Edad</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="ageInput" step="1" min="1" placeholder="0" class="flex-grow px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <span class="px-3 py-3 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 text-sm font-medium">años</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Sexo</label>
+                    <select id="sexInput" class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none input-focus">
+                        <option value="male">Masculino</option>
+                        <option value="female">Femenino</option>
+                    </select>
+                </div>
+            </div>
+            <button id="calculateBtn2" class="w-full mt-8 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                Calcular Clearance y MDRD
+            </button>
+            <div id="resultsSection2" class="hidden mt-8 bg-gradient-to-br from-indigo-50 to-slate-50 border-t border-gray-200 pt-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Resultados
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Clearance de Creatinina</div>
+                        <div class="text-3xl font-bold text-gray-900"><span id="resCrCl">0</span></div>
+                        <div class="text-sm font-semibold text-indigo-600 mt-1">mL/min</div>
+                        <div class="text-xs text-gray-400 mt-2">Fórmula: (Ucr × Dilución × V) / (Pcr × 1440)</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">eGFR MDRD</div>
+                        <div class="text-3xl font-bold text-gray-900"><span id="resMdrd">0</span></div>
+                        <div class="text-sm font-semibold text-indigo-600 mt-1">mL/min/1.73m²</div>
+                        <div class="text-xs text-gray-400 mt-2">MDRD-IDMS: 175 × (Pcr)^-1.154 × (Edad)^-0.203 × Sexo</div>
+                    </div>
+                </div>
+                <div id="interpretationBox" class="p-5 rounded-xl border-l-4 flex items-start gap-3 transition-all mb-4">
+                    <div id="interpIcon" class="mt-0.5 flex-shrink-0"></div>
+                    <div class="flex-grow"><div id="interpTitle" class="font-semibold text-base"></div><div id="interpDesc" class="text-sm mt-1 opacity-90"></div></div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-5 py-3 bg-gray-50 border-b border-gray-200">
+                        <h3 class="text-sm font-semibold text-gray-700">Estadios de Enfermedad Renal Crónica (MDRD)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+                                <tr><th class="px-4 py-2 text-left">Estadio</th><th class="px-4 py-2 text-left">eGFR (mL/min/1.73m²)</th><th class="px-4 py-2 text-left">Descripción</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 text-gray-700">
+                                <tr id="stage1"><td class="px-4 py-2 font-medium">1</td><td class="px-4 py-2">≥ 90</td><td class="px-4 py-2">Normal o elevado</td></tr>
+                                <tr id="stage2"><td class="px-4 py-2 font-medium">2</td><td class="px-4 py-2">60 - 89</td><td class="px-4 py-2">Descenso leve</td></tr>
+                                <tr id="stage3"><td class="px-4 py-2 font-medium">3</td><td class="px-4 py-2">30 - 59</td><td class="px-4 py-2">Descenso moderado</td></tr>
+                                <tr id="stage4"><td class="px-4 py-2 font-medium">4</td><td class="px-4 py-2">15 - 29</td><td class="px-4 py-2">Descenso grave</td></tr>
+                                <tr id="stage5"><td class="px-4 py-2 font-medium">5</td><td class="px-4 py-2">&lt; 15</td><td class="px-4 py-2">Falla renal</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-indigo-50/50 rounded-xl border border-indigo-100">
+                    <h3 class="text-sm font-semibold text-indigo-800 mb-2">Valores de Referencia (Bioquímica Argentina):</h3>
+                    <ul class="text-xs text-indigo-700 space-y-1 list-disc list-inside">
+                        <li>Clearance de Creatinina: Hombres 90-140 mL/min | Mujeres 80-125 mL/min</li>
+                        <li>MDRD: ≥ 90 mL/min/1.73m² se considera función renal normal</li>
+                        <li>Fórmula MDRD-IDMS: 175 × (Scr)^-1.154 × (Edad)^-0.203 × (0.742 si mujer)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="mt-8 bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+            <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Rangos de Referencia - Excreción Urinaria 24h (Adultos)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600">
+                <div class="flex justify-between p-2 bg-gray-50 rounded-lg"><span>Proteinuria:</span><span class="font-medium">&lt; 150 mg/24h</span></div>
+                <div class="flex justify-between p-2 bg-gray-50 rounded-lg"><span>Calciuria:</span><span class="font-medium">100 - 300 mg/24h</span></div>
+                <div class="flex justify-between p-2 bg-gray-50 rounded-lg"><span>Fosfaturia:</span><span class="font-medium">400 - 1300 mg/24h</span></div>
+                <div class="flex justify-between p-2 bg-gray-50 rounded-lg"><span>Uricosuria:</span><span class="font-medium">250 - 750 mg/24h</span></div>
+                <div class="flex justify-between p-2 bg-gray-50 rounded-lg"><span>Na urinario:</span><span class="font-medium">40 - 220 mEq/24h</span></div>
+                <div class="flex justify-between p-2 bg-gray-50 rounded-lg"><span>K urinario:</span><span class="font-medium">25 - 125 mEq/24h</span></div>
+            </div>
+            <p class="text-xs text-gray-400 mt-4 italic">* Los rangos de referencia pueden variar según el laboratorio. Consulte siempre con un profesional de la salud.</p>
+        </div>
+    </main>
+    <footer class="bg-white border-t border-gray-200 py-6 mt-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm font-semibold text-gray-700">Herramienta construida por Bioq. Martin White</p>
+            <p class="text-xs text-gray-500 mt-1">Todos los derechos reservados © 2026</p>
+            <p class="text-xs text-gray-400 mt-2">Uso educativo y de referencia</p>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabBtn1 = document.getElementById('tabBtn1');
+            const tabBtn2 = document.getElementById('tabBtn2');
+            const tabContent1 = document.getElementById('tabContent1');
+            const tabContent2 = document.getElementById('tabContent2');
+            function switchTab(n) {
+                if (n===1) { tabBtn1.className=tabBtn1.className.replace('tab-inactive','tab-active'); tabBtn2.className=tabBtn2.className.replace('tab-active','tab-inactive'); tabContent1.classList.remove('hidden'); tabContent2.classList.add('hidden'); }
+                else { tabBtn2.className=tabBtn2.className.replace('tab-inactive','tab-active'); tabBtn1.className=tabBtn1.className.replace('tab-active','tab-inactive'); tabContent2.classList.remove('hidden'); tabContent1.classList.add('hidden'); }
+            }
+            tabBtn1.addEventListener('click',()=>switchTab(1));
+            tabBtn2.addEventListener('click',()=>switchTab(2));
+            const referenceRanges = {
+                proteinuria:{min:0,max:150,unit:'mg/24h',name:'Proteinuria',type:'max'},
+                calciuria:{min:100,max:300,unit:'mg/24h',name:'Calciuria',type:'range'},
+                fosfaturia:{min:400,max:1300,unit:'mg/24h',name:'Fosfaturia',type:'range'},
+                uricosuria:{min:250,max:750,unit:'mg/24h',name:'Uricosuria',type:'range'},
+                creatinina:{min:1000,max:2000,unit:'mg/24h',name:'Creatinina',type:'range'},
+                sodio:{min:40,max:220,unit:'mEq/24h',name:'Sodio urinario',type:'range',note:'Referencia en mEq, solo orientativa'},
+                potasio:{min:25,max:125,unit:'mEq/24h',name:'Potasio urinario',type:'range',note:'Referencia en mEq, solo orientativa'},
+                otro:null
+            };
+            function fmt(n){if(isNaN(n)||!isFinite(n))return'0';return parseFloat(n.toFixed(4)).toString();}
+            document.getElementById('calculateBtn1').addEventListener('click',()=>{
+                const cv=parseFloat(document.getElementById('concentrationInput').value);
+                const vv=parseFloat(document.getElementById('volumeInput').value);
+                const cu=document.getElementById('concentrationUnit').value;
+                const vu=document.getElementById('volumeUnit').value;
+                const an=document.getElementById('analyteSelect').value;
+                if(isNaN(cv)||isNaN(vv)||vv<=0){alert('Ingrese valores válidos (volumen > 0).');return;}
+                let cm=cu==='mg/dL'?cv:cu==='g/L'?cv*100:cv/10;
+                let vm=vu==='mL'?vv:vv*1000;
+                const tmg=cm*(vm/100),tg=tmg/1000,cgl=cm/100,cml=cm*10;
+                document.getElementById('resConcMgDl').textContent=fmt(cm);
+                document.getElementById('resConcGL').textContent=fmt(cgl);
+                document.getElementById('resConcMgL').textContent=fmt(cml);
+                document.getElementById('resTotalMg').textContent=fmt(tmg);
+                document.getElementById('resTotalG').textContent=fmt(tg);
+                const rs=document.getElementById('referenceStatus1');
+                const si=document.getElementById('statusIcon1');
+                const st=document.getElementById('statusTitle1');
+                const sd=document.getElementById('statusDesc1');
+                const rng=referenceRanges[an];
+                if(rng){
+                    let ok=rng.type==='max'?tmg<=rng.max:(tmg>=rng.min&&tmg<=rng.max);
+                    let msg=ok?(rng.type==='max'?'Dentro del rango normal (≤ '+rng.max+' '+rng.unit+')':'Dentro del rango normal ('+rng.min+' - '+rng.max+' '+rng.unit+')'):(tmg<rng.min?'Por debajo del rango normal (< '+rng.min+' '+rng.unit+')':'Por encima del rango normal (> '+rng.max+' '+rng.unit+')');
+                    if(rng.note)msg+=' | '+rng.note;
+                    if(ok){rs.className='p-4 rounded-xl border-l-4 flex items-start gap-3 bg-green-50 border-green-500 text-green-800';si.innerHTML='<svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';st.textContent='Valor Normal';}
+                    else{rs.className='p-4 rounded-xl border-l-4 flex items-start gap-3 bg-amber-50 border-amber-500 text-amber-800';si.innerHTML='<svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';st.textContent='Valor Alterado';}
+                    sd.textContent=rng.name+': '+msg;
+                }else{rs.className='p-4 rounded-xl border-l-4 flex items-start gap-3 bg-gray-50 border-gray-400 text-gray-700';si.innerHTML='<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';st.textContent='Sin rango de referencia definido';sd.textContent='Seleccione un analito específico.';}
+                document.getElementById('resultsSection1').classList.remove('hidden');
+                document.getElementById('resultsSection1').classList.add('fade-in');
+                setTimeout(()=>document.getElementById('resultsSection1').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+            });
+            document.getElementById('calculateBtn2').addEventListener('click',()=>{
+                const pc=parseFloat(document.getElementById('serumCrInput').value);
+                const uc=parseFloat(document.getElementById('urineCrInput').value);
+                const di=parseFloat(document.getElementById('dilutionInput').value);
+                const vo=parseFloat(document.getElementById('volumeInput2').value);
+                const ag=parseFloat(document.getElementById('ageInput').value);
+                const sx=document.getElementById('sexInput').value;
+                if([pc,uc,di,vo,ag].some(isNaN)){alert('Complete todos los campos.');return;}
+                if(pc<=0||vo<=0||ag<=0||di<=0){alert('Los valores deben ser mayores a 0.');return;}
+                const crcl=(uc*di*vo)/(pc*1440);
+                const sf=sx==='female'?0.742:1;
+                const mdrd=175*Math.pow(pc,-1.154)*Math.pow(ag,-0.203)*sf;
+                document.getElementById('resCrCl').textContent=fmt(crcl);
+                document.getElementById('resMdrd').textContent=fmt(mdrd);
+                const ib=document.getElementById('interpretationBox');
+                const ii=document.getElementById('interpIcon');
+                const it=document.getElementById('interpTitle');
+                const id=document.getElementById('interpDesc');
+                ['stage1','stage2','stage3','stage4','stage5'].forEach(s=>{document.getElementById(s).style.background='';});
+                let sid,sc,sbg,ti,de;
+                if(mdrd>=90){sid='stage1';sc='green';sbg='#f0fdf4';ti='Estadio 1 - Función renal normal o elevada';de='eGFR ≥ 90 mL/min/1.73m². Clearance: '+fmt(crcl)+' mL/min (Ref: '+(sx==='female'?'80-125':'90-140')+' mL/min)';}
+                else if(mdrd>=60){sid='stage2';sc='#65a30d';sbg='#f7fee7';ti='Estadio 2 - Descenso leve de la función renal';de='eGFR 60-89 mL/min/1.73m². Clearance: '+fmt(crcl)+' mL/min';}
+                else if(mdrd>=30){sid='stage3';sc='#ca8a04';sbg='#fefce8';ti='Estadio 3 - Descenso moderado de la función renal';de='eGFR 30-59 mL/min/1.73m². Clearance: '+fmt(crcl)+' mL/min';}
+                else if(mdrd>=15){sid='stage4';sc='#ea580c';sbg='#fff7ed';ti='Estadio 4 - Descenso grave de la función renal';de='eGFR 15-29 mL/min/1.73m². Clearance: '+fmt(crcl)+' mL/min';}
+                else{sid='stage5';sc='#dc2626';sbg='#fef2f2';ti='Estadio 5 - Falla renal';de='eGFR < 15 mL/min/1.73m². Clearance: '+fmt(crcl)+' mL/min';}
+                ib.style.cssText='padding:20px;border-radius:12px;border-left:4px solid '+sc+';background:'+sbg+';display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;';
+                ii.innerHTML='<svg width="24" height="24" fill="none" stroke="'+sc+'" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                it.textContent=ti; id.textContent=de;
+                document.getElementById(sid).style.background=sbg;
+                document.getElementById('resultsSection2').classList.remove('hidden');
+                document.getElementById('resultsSection2').classList.add('fade-in');
+                setTimeout(()=>document.getElementById('resultsSection2').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+            });
+            [document.getElementById('concentrationInput'),document.getElementById('volumeInput')].forEach(i=>i.addEventListener('keypress',e=>{if(e.key==='Enter')document.getElementById('calculateBtn1').click();}));
+            [document.getElementById('serumCrInput'),document.getElementById('urineCrInput'),document.getElementById('dilutionInput'),document.getElementById('volumeInput2'),document.getElementById('ageInput')].forEach(i=>i.addEventListener('keypress',e=>{if(e.key==='Enter')document.getElementById('calculateBtn2').click();}));
+        });
+    </script>
+</body>
+</html>
